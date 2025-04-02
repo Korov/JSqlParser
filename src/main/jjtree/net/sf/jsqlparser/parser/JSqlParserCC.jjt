@@ -1837,15 +1837,16 @@ Insert Insert():
 
     [ LOOKAHEAD(2) <K_ON> <K_DUPLICATE> <K_KEY> <K_UPDATE>
         (
-            LOOKAHEAD(<K_NOTHING>)
-            try {
-                duplicateUpdateSets = UpdateSets()
-                {
-                   insert.withDuplicateActionType(DuplicateActionType.DO_UPDATE);
-                   insert.withDuplicateUpdateSets(duplicateUpdateSets);
-                }
-            } catch (ParseException e) {
-                insert.withDuplicateActionType(DuplicateActionType.DO_NOTHING);
+            LOOKAHEAD(<K_NOTHING> "=")
+            duplicateUpdateSets = UpdateSets()
+            {
+               insert.withDuplicateActionType(DuplicateActionType.DO_UPDATE);
+               insert.withDuplicateUpdateSets(duplicateUpdateSets);
+            }
+            |
+            LOOKAHEAD(1) <K_NOTHING>
+            {
+                 insert.withDuplicateActionType(DuplicateActionType.DO_NOTHING);
             }
             |
             duplicateUpdateSets = UpdateSets()
