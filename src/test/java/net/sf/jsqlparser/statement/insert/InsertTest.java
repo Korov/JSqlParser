@@ -10,11 +10,7 @@
 package net.sf.jsqlparser.statement.insert;
 
 import net.sf.jsqlparser.JSQLParserException;
-import net.sf.jsqlparser.expression.DoubleValue;
-import net.sf.jsqlparser.expression.Expression;
-import net.sf.jsqlparser.expression.JdbcParameter;
-import net.sf.jsqlparser.expression.LongValue;
-import net.sf.jsqlparser.expression.StringValue;
+import net.sf.jsqlparser.expression.*;
 import net.sf.jsqlparser.expression.operators.relational.ExpressionList;
 import net.sf.jsqlparser.expression.operators.relational.ParenthesedExpressionList;
 import net.sf.jsqlparser.parser.CCJSqlParserManager;
@@ -32,16 +28,8 @@ import org.junit.jupiter.api.function.Executable;
 
 import java.io.StringReader;
 
-import static net.sf.jsqlparser.test.TestUtils.assertDeparse;
-import static net.sf.jsqlparser.test.TestUtils.assertOracleHintExists;
-import static net.sf.jsqlparser.test.TestUtils.assertSqlCanBeParsedAndDeparsed;
-import static net.sf.jsqlparser.test.TestUtils.assertStatementCanBeDeparsedAs;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static net.sf.jsqlparser.test.TestUtils.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class InsertTest {
 
@@ -131,9 +119,9 @@ public class InsertTest {
         assertEquals(statementToString, "" + insert);
 
         assertDeparse(new Insert().withTable(new Table("mytable"))
-                .addColumns(new Column("col1"), new Column("col2"), new Column("col3"))
-                .withSelect(new PlainSelect()
-                        .addSelectItems(new AllColumns()).withFromItem(new Table("mytable2"))),
+                        .addColumns(new Column("col1"), new Column("col2"), new Column("col3"))
+                        .withSelect(new PlainSelect()
+                                .addSelectItems(new AllColumns()).withFromItem(new Table("mytable2"))),
                 statement);
     }
 
@@ -167,6 +155,7 @@ public class InsertTest {
         assertEquals(0,
                 ((LongValue) insert.getValues().getExpressions().get(1))
                         .getValue());
+        assertEquals(DuplicateActionType.DO_UPDATE, insert.getDuplicateActionType());
         assertEquals(1, insert.getDuplicateUpdateSets().size());
         assertEquals("COUNTER",
                 insert.getDuplicateUpdateSets().get(0).getColumns().get(0).getColumnName());
@@ -174,6 +163,51 @@ public class InsertTest {
                 insert.getDuplicateUpdateSets().get(0).getValues().get(0).toString());
         assertFalse(insert.isUseSelectBrackets());
         assertTrue(insert.isUseDuplicate());
+        assertEquals(statement, "" + insert);
+    }
+
+    @Test
+    public void testInsertDuplicateNothingValues() throws JSQLParserException {
+        String statement = "INSERT INTO TEST (ID, COUNTER) VALUES (123, 0) "
+                + "ON DUPLICATE KEY UPDATE NOTHING = VALUES(NOTHING)";
+        Insert insert = (Insert) parserManager.parse(new StringReader(statement));
+        assertEquals("TEST", insert.getTable().getName());
+        assertEquals(2, insert.getColumns().size());
+        assertEquals("ID", insert.getColumns().get(0).getColumnName());
+        assertEquals("COUNTER", insert.getColumns().get(1).getColumnName());
+        assertEquals(2, insert.getValues().getExpressions().size());
+        assertEquals(123,
+                ((LongValue) insert.getValues().getExpressions().get(0))
+                        .getValue());
+        assertEquals(0,
+                ((LongValue) insert.getValues().getExpressions().get(1))
+                        .getValue());
+        assertEquals(DuplicateActionType.DO_UPDATE, insert.getDuplicateActionType());
+        assertEquals(1, insert.getDuplicateUpdateSets().size());
+        assertEquals("NOTHING",
+                insert.getDuplicateUpdateSets().get(0).getColumns().get(0).getColumnName());
+        assertEquals("VALUES(NOTHING)",
+                insert.getDuplicateUpdateSets().get(0).getValues().get(0).toString());
+        assertEquals(statement, "" + insert);
+    }
+
+    @Test
+    public void testInsertDuplicateNothing() throws JSQLParserException {
+        String statement = "INSERT INTO TEST (ID, COUNTER) VALUES (123, 0) "
+                + "ON DUPLICATE KEY UPDATE NOTHING";
+        Insert insert = (Insert) parserManager.parse(new StringReader(statement));
+        assertEquals("TEST", insert.getTable().getName());
+        assertEquals(2, insert.getColumns().size());
+        assertEquals("ID", insert.getColumns().get(0).getColumnName());
+        assertEquals("COUNTER", insert.getColumns().get(1).getColumnName());
+        assertEquals(2, insert.getValues().getExpressions().size());
+        assertEquals(123,
+                ((LongValue) insert.getValues().getExpressions().get(0))
+                        .getValue());
+        assertEquals(0,
+                ((LongValue) insert.getValues().getExpressions().get(1))
+                        .getValue());
+        assertEquals(DuplicateActionType.DO_NOTHING, insert.getDuplicateActionType());
         assertEquals(statement, "" + insert);
     }
 
@@ -453,18 +487,18 @@ public class InsertTest {
     @Test
     public void testInsertUnionSelectIssue1491() throws JSQLParserException {
         assertSqlCanBeParsedAndDeparsed("insert into table1 (tf1,tf2,tf2)\n"
-                + "select sf1,sf2,sf3 from s1\n" + "union\n" + "select rf1,rf2,rf2 from r1\n",
+                        + "select sf1,sf2,sf3 from s1\n" + "union\n" + "select rf1,rf2,rf2 from r1\n",
                 true);
 
         assertSqlCanBeParsedAndDeparsed("insert into table1 (tf1,tf2,tf2)\n"
-                + "( select sf1,sf2,sf3 from s1\n" + "union\n" + "select rf1,rf2,rf2 from r1\n)",
+                        + "( select sf1,sf2,sf3 from s1\n" + "union\n" + "select rf1,rf2,rf2 from r1\n)",
                 true);
 
         assertSqlCanBeParsedAndDeparsed("insert into table1 (tf1,tf2,tf2)\n"
                 + "(select sf1,sf2,sf3 from s1)" + "union " + "(select rf1,rf2,rf2 from r1)", true);
 
         assertSqlCanBeParsedAndDeparsed("insert into table1 (tf1,tf2,tf2)\n"
-                + "((select sf1,sf2,sf3 from s1)" + "union " + "(select rf1,rf2,rf2 from r1))",
+                        + "((select sf1,sf2,sf3 from s1)" + "union " + "(select rf1,rf2,rf2 from r1))",
                 true);
 
         assertSqlCanBeParsedAndDeparsed("(with a as (select * from dual) select * from a)", true);

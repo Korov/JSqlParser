@@ -28,7 +28,7 @@ public class InsertDeParser extends AbstractDeParser<Insert> {
     }
 
     public InsertDeParser(ExpressionVisitor expressionVisitor, SelectVisitor selectVisitor,
-            StringBuilder buffer) {
+                          StringBuilder buffer) {
         super(buffer);
         this.expressionVisitor = expressionVisitor;
         this.selectVisitor = selectVisitor;
@@ -40,7 +40,7 @@ public class InsertDeParser extends AbstractDeParser<Insert> {
     public void deParse(Insert insert) {
         if (insert.getWithItemsList() != null && !insert.getWithItemsList().isEmpty()) {
             buffer.append("WITH ");
-            for (Iterator<WithItem> iter = insert.getWithItemsList().iterator(); iter.hasNext();) {
+            for (Iterator<WithItem> iter = insert.getWithItemsList().iterator(); iter.hasNext(); ) {
                 WithItem withItem = iter.next();
                 withItem.accept(this.selectVisitor);
                 if (iter.hasNext()) {
@@ -65,7 +65,7 @@ public class InsertDeParser extends AbstractDeParser<Insert> {
         buffer.append(insert.getTable().toString());
         if (insert.getColumns() != null) {
             buffer.append(" (");
-            for (Iterator<Column> iter = insert.getColumns().iterator(); iter.hasNext();) {
+            for (Iterator<Column> iter = insert.getColumns().iterator(); iter.hasNext(); ) {
                 Column column = iter.next();
                 buffer.append(column.getColumnName());
                 if (iter.hasNext()) {
@@ -90,9 +90,13 @@ public class InsertDeParser extends AbstractDeParser<Insert> {
             deparseUpdateSets(insert.getSetUpdateSets(), buffer, expressionVisitor);
         }
 
-        if (insert.getDuplicateUpdateSets() != null) {
-            buffer.append(" ON DUPLICATE KEY UPDATE ");
-            deparseUpdateSets(insert.getDuplicateUpdateSets(), buffer, expressionVisitor);
+        if (insert.getDuplicateActionType() != null) {
+            if (insert.getDuplicateUpdateSets() != null && !insert.getDuplicateUpdateSets().isEmpty()) {
+                buffer.append(" ON DUPLICATE KEY UPDATE ");
+                deparseUpdateSets(insert.getDuplicateUpdateSets(), buffer, expressionVisitor);
+            } else {
+                buffer.append(" ON DUPLICATE KEY UPDATE NOTHING");
+            }
         }
 
         // @todo: Accept some Visitors for the involved Expressions
