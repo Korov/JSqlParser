@@ -109,12 +109,14 @@
 
     <distributionManagement>
         <repository>
-            <id>sonatype-nexus-staging</id>
-            <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+            <id>releases</id>
+            <name>Local Nexus Repository</name>
+            <url>http://maven.yottabyte.cn/nexus/content/repositories/releases/</url>
         </repository>
         <snapshotRepository>
-            <id>sonatype-nexus-snapshots</id>
-            <url>https://oss.sonatype.org/content/repositories/snapshots/</url>
+            <id>snapshots</id>
+            <name>Local Nexus Repository</name>
+            <url>http://maven.yottabyte.cn/nexus/content/repositories/snapshots</url>
         </snapshotRepository>
     </distributionManagement>
 
