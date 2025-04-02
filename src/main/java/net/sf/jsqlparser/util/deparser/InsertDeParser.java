@@ -115,9 +115,13 @@ public class InsertDeParser extends AbstractDeParser<Insert> {
             deparseUpdateSets(insert.getSetUpdateSets(), builder, expressionVisitor);
         }
 
-        if (insert.getDuplicateUpdateSets() != null) {
-            builder.append(" ON DUPLICATE KEY UPDATE ");
-            deparseUpdateSets(insert.getDuplicateUpdateSets(), builder, expressionVisitor);
+        if (insert.getDuplicateActionType() != null) {
+            if (insert.getDuplicateUpdateSets() != null && !insert.getDuplicateUpdateSets().isEmpty()) {
+                builder.append(" ON DUPLICATE KEY UPDATE ");
+                deparseUpdateSets(insert.getDuplicateUpdateSets(), builder, expressionVisitor);
+            } else {
+                builder.append(" ON DUPLICATE KEY UPDATE NOTHING");
+            }
         }
 
         // @todo: Accept some Visitors for the involved Expressions

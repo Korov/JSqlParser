@@ -18,18 +18,10 @@ import net.sf.jsqlparser.statement.OutputClause;
 import net.sf.jsqlparser.statement.ReturningClause;
 import net.sf.jsqlparser.statement.Statement;
 import net.sf.jsqlparser.statement.StatementVisitor;
-import net.sf.jsqlparser.statement.select.PlainSelect;
-import net.sf.jsqlparser.statement.select.Select;
-import net.sf.jsqlparser.statement.select.SetOperationList;
-import net.sf.jsqlparser.statement.select.Values;
-import net.sf.jsqlparser.statement.select.WithItem;
+import net.sf.jsqlparser.statement.select.*;
 import net.sf.jsqlparser.statement.update.UpdateSet;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @SuppressWarnings({"PMD.CyclomaticComplexity"})
 public class Insert implements Statement {
@@ -39,6 +31,7 @@ public class Insert implements Statement {
     private ExpressionList<Column> columns;
     private List<Partition> partitions;
     private Select select;
+    private DuplicateActionType duplicateActionType = null;
     private boolean onlyDefaultValues = false;
     private boolean overriding = false;
     private List<UpdateSet> duplicateUpdateSets = null;
@@ -53,12 +46,21 @@ public class Insert implements Statement {
     private InsertConflictTarget conflictTarget;
     private InsertConflictAction conflictAction;
 
+    public DuplicateActionType getDuplicateActionType() {
+        return duplicateActionType;
+    }
+
     public List<UpdateSet> getDuplicateUpdateSets() {
         return duplicateUpdateSets;
     }
 
     public List<UpdateSet> getSetUpdateSets() {
         return setUpdateSets;
+    }
+
+    public Insert withDuplicateActionType(DuplicateActionType duplicateActionType) {
+        this.duplicateActionType = duplicateActionType;
+        return this;
     }
 
     public Insert withDuplicateUpdateSets(List<UpdateSet> duplicateUpdateSets) {
@@ -331,9 +333,13 @@ public class Insert implements Statement {
             sql = UpdateSet.appendUpdateSetsTo(sql, setUpdateSets);
         }
 
-        if (duplicateUpdateSets != null && !duplicateUpdateSets.isEmpty()) {
-            sql.append(" ON DUPLICATE KEY UPDATE ");
-            sql = UpdateSet.appendUpdateSetsTo(sql, duplicateUpdateSets);
+        if (duplicateActionType != null) {
+            if (duplicateUpdateSets != null && !duplicateUpdateSets.isEmpty()) {
+                sql.append(" ON DUPLICATE KEY UPDATE ");
+                sql = UpdateSet.appendUpdateSetsTo(sql, duplicateUpdateSets);
+            } else {
+                sql.append(" ON DUPLICATE KEY UPDATE NOTHING");
+            }
         }
 
         if (conflictAction != null) {

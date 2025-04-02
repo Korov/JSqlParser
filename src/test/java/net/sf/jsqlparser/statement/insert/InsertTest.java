@@ -173,6 +173,7 @@ public class InsertTest {
         assertEquals(0,
                 ((LongValue) insert.getValues().getExpressions().get(1))
                         .getValue());
+        assertEquals(DuplicateActionType.DO_UPDATE, insert.getDuplicateActionType());
         assertEquals(1, insert.getDuplicateUpdateSets().size());
         assertEquals("COUNTER",
                 insert.getDuplicateUpdateSets().get(0).getColumns().get(0).getColumnName());
@@ -180,6 +181,51 @@ public class InsertTest {
                 insert.getDuplicateUpdateSets().get(0).getValues().get(0).toString());
         assertFalse(insert.isUseSelectBrackets());
         assertTrue(insert.isUseDuplicate());
+        assertEquals(statement, "" + insert);
+    }
+
+    @Test
+    public void testInsertDuplicateNothingValues() throws JSQLParserException {
+        String statement = "INSERT INTO TEST (ID, COUNTER) VALUES (123, 0) "
+                + "ON DUPLICATE KEY UPDATE NOTHING = VALUES(NOTHING)";
+        Insert insert = (Insert) parserManager.parse(new StringReader(statement));
+        assertEquals("TEST", insert.getTable().getName());
+        assertEquals(2, insert.getColumns().size());
+        assertEquals("ID", insert.getColumns().get(0).getColumnName());
+        assertEquals("COUNTER", insert.getColumns().get(1).getColumnName());
+        assertEquals(2, insert.getValues().getExpressions().size());
+        assertEquals(123,
+                ((LongValue) insert.getValues().getExpressions().get(0))
+                        .getValue());
+        assertEquals(0,
+                ((LongValue) insert.getValues().getExpressions().get(1))
+                        .getValue());
+        assertEquals(DuplicateActionType.DO_UPDATE, insert.getDuplicateActionType());
+        assertEquals(1, insert.getDuplicateUpdateSets().size());
+        assertEquals("NOTHING",
+                insert.getDuplicateUpdateSets().get(0).getColumns().get(0).getColumnName());
+        assertEquals("VALUES(NOTHING)",
+                insert.getDuplicateUpdateSets().get(0).getValues().get(0).toString());
+        assertEquals(statement, "" + insert);
+    }
+
+    @Test
+    public void testInsertDuplicateNothing() throws JSQLParserException {
+        String statement = "INSERT INTO TEST (ID, COUNTER) VALUES (123, 0) "
+                + "ON DUPLICATE KEY UPDATE NOTHING";
+        Insert insert = (Insert) parserManager.parse(new StringReader(statement));
+        assertEquals("TEST", insert.getTable().getName());
+        assertEquals(2, insert.getColumns().size());
+        assertEquals("ID", insert.getColumns().get(0).getColumnName());
+        assertEquals("COUNTER", insert.getColumns().get(1).getColumnName());
+        assertEquals(2, insert.getValues().getExpressions().size());
+        assertEquals(123,
+                ((LongValue) insert.getValues().getExpressions().get(0))
+                        .getValue());
+        assertEquals(0,
+                ((LongValue) insert.getValues().getExpressions().get(1))
+                        .getValue());
+        assertEquals(DuplicateActionType.DO_NOTHING, insert.getDuplicateActionType());
         assertEquals(statement, "" + insert);
     }
 
