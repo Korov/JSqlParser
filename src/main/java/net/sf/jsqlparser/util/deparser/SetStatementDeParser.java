@@ -14,6 +14,7 @@ import net.sf.jsqlparser.expression.ExpressionVisitor;
 import net.sf.jsqlparser.statement.SetStatement;
 
 import java.util.List;
+import java.util.Objects;
 
 public class SetStatementDeParser extends AbstractDeParser<SetStatement> {
 
@@ -30,6 +31,14 @@ public class SetStatementDeParser extends AbstractDeParser<SetStatement> {
         builder.append("SET ");
         if (set.getEffectParameter() != null) {
             builder.append(set.getEffectParameter()).append(" ");
+        }
+        if (set.getTable() != null) {
+            builder.append("IDENTITY_INSERT ").append(set.getTable()).append(" ");
+            if (Objects.equals(set.getOn(), Boolean.TRUE)) {
+                builder.append("ON");
+            } else {
+                builder.append("OFF");
+            }
         }
         for (int i = 0; i < set.getCount(); i++) {
             if (i > 0) {

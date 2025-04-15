@@ -65,6 +65,16 @@ public class SetStatementTest {
     }
 
     @Test
+    public void testValueOnIssue928() throws JSQLParserException {
+        assertSqlCanBeParsedAndDeparsed("SET IDENTITY_INSERT my_table ON");
+    }
+
+    @Test
+    public void testValueOnIssue929() throws JSQLParserException {
+        assertSqlCanBeParsedAndDeparsed("SET IDENTITY_INSERT my_table OFF");
+    }
+
+    @Test
     public void testObject() {
         SetStatement setStatement = new SetStatement();
         setStatement.add("standard_conforming_strings", new ExpressionList(new StringValue("ON")),

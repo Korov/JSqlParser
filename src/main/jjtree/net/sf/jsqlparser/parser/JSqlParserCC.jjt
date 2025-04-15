@@ -373,6 +373,7 @@ TOKEN: /* SQL Keywords. prefixed with K_ to avoid name clashes */
 |   <K_HIGH_PRIORITY : "HIGH_PRIORITY">
 |   <K_HISTORY : "HISTORY">
 |   <K_HOPPING:"HOPPING">
+|   <K_IDENTITY_INSERT:"IDENTITY_INSERT">
 |   <K_IF:"IF">
 |   <K_IIF:"IIF">
 |   <K_IGNORE : "IGNORE">
@@ -1188,7 +1189,9 @@ DeclareStatement Declare(): {
 
 SetStatement Set(): {
     String namePart;
-    Object name;
+    Object name = "";
+    Table table = null;
+    Boolean on = null;
     ExpressionList expList;
     boolean useEqual = false;
     SetStatement set;
@@ -1201,24 +1204,39 @@ SetStatement Set(): {
     [LOOKAHEAD(3) (tk = <K_LOCAL> | tk = <K_SESSION>) {effectParameter = tk.image; } ]
     (
         LOOKAHEAD(2)
-        <K_DATETIMELITERAL> <K_ZONE> { name = "Time Zone"; useEqual=false; }
+        <K_DATETIMELITERAL> <K_ZONE> { name = "Time Zone"; useEqual=false; exp=Expression(); }
+        |
+        LOOKAHEAD(1)
+        <K_IDENTITY_INSERT> table = Table()
+        (
+            <K_ON> { on = true; }
+            |
+            <K_OFF> { on = false; }
+        )
         |
         (
-            name = UserVariable() ["=" { useEqual=true; } ]
+            name = UserVariable() ["=" { useEqual=true; exp=Expression(); } ]
         )
         |
         (
             name = IdentifierChain()
             ["=" { useEqual=true; } ]
+            { exp=Expression(); }
         )
     )
-    exp=Expression()
+
     {
         expList = new ExpressionList();
-        expList.add(exp);
-        set = new SetStatement(name, expList)
+        if (exp != null) {
+            expList.add(exp);
+            set = new SetStatement(name, expList)
             .withUseEqual(useEqual)
             .withEffectParameter(effectParameter);
+        } else {
+            set = new SetStatement()
+            .withTable(table)
+            .withOn(on);
+        }
     }
 
     (
