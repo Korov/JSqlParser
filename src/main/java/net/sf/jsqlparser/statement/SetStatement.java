@@ -11,18 +11,18 @@ package net.sf.jsqlparser.statement;
 
 import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.operators.relational.ExpressionList;
+import net.sf.jsqlparser.schema.Table;
 import net.sf.jsqlparser.statement.select.PlainSelect;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 public final class SetStatement implements Statement {
 
     private String effectParameter;
     private final List<NameExpr> values = new ArrayList<>();
+    private Table table;
+    private Boolean on;
 
     public SetStatement() {
         // empty constructor
@@ -67,10 +67,35 @@ public final class SetStatement implements Statement {
         return this;
     }
 
+    public SetStatement withTable(Table table) {
+        this.setTable(table);
+        return this;
+    }
+
+    public SetStatement withOn(Boolean on) {
+        this.setOn(on);
+        return this;
+    }
+
     public SetStatement setUseEqual(boolean useEqual) {
         return setUseEqual(0, useEqual);
     }
 
+    public Table getTable() {
+        return table;
+    }
+
+    public void setTable(Table name) {
+        table = name;
+    }
+
+    public void setOn(Boolean on) {
+        this.on = on;
+    }
+
+    public Boolean getOn() {
+        return on;
+    }
 
     public Object getName() {
         return getName(0);
@@ -114,6 +139,14 @@ public final class SetStatement implements Statement {
         StringBuilder b = new StringBuilder("SET ");
         if (effectParameter != null) {
             b.append(effectParameter).append(" ");
+        }
+        if (table != null) {
+            b.append("IDENTITY_INSERT ").append(table).append(" ");
+            if (Objects.equals(on, Boolean.TRUE)) {
+                b.append("ON");
+            } else {
+                b.append("OFF");
+            }
         }
         boolean addComma = false;
         for (NameExpr ne : values) {
