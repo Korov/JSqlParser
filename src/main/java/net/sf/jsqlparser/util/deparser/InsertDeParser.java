@@ -11,6 +11,7 @@ package net.sf.jsqlparser.util.deparser;
 
 import net.sf.jsqlparser.expression.ExpressionVisitor;
 import net.sf.jsqlparser.schema.Column;
+import net.sf.jsqlparser.statement.insert.DuplicateActionType;
 import net.sf.jsqlparser.schema.Partition;
 import net.sf.jsqlparser.statement.insert.Insert;
 import net.sf.jsqlparser.statement.select.Select;
@@ -18,6 +19,7 @@ import net.sf.jsqlparser.statement.select.SelectVisitor;
 import net.sf.jsqlparser.statement.select.WithItem;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 public class InsertDeParser extends AbstractDeParser<Insert> {
 
@@ -115,13 +117,11 @@ public class InsertDeParser extends AbstractDeParser<Insert> {
             deparseUpdateSets(insert.getSetUpdateSets(), builder, expressionVisitor);
         }
 
-        if (insert.getDuplicateActionType() != null) {
-            if (insert.getDuplicateUpdateSets() != null && !insert.getDuplicateUpdateSets().isEmpty()) {
-                builder.append(" ON DUPLICATE KEY UPDATE ");
-                deparseUpdateSets(insert.getDuplicateUpdateSets(), builder, expressionVisitor);
-            } else {
-                builder.append(" ON DUPLICATE KEY UPDATE NOTHING");
-            }
+        if (Objects.equals(insert.getDuplicateActionType(), DuplicateActionType.DO_NOTHING)) {
+            builder.append(" ON DUPLICATE KEY UPDATE NOTHING");
+        } else if (insert.getDuplicateUpdateSets() != null) {
+            builder.append(" ON DUPLICATE KEY UPDATE ");
+            deparseUpdateSets(insert.getDuplicateUpdateSets(), builder, expressionVisitor);
         }
 
         // @todo: Accept some Visitors for the involved Expressions
