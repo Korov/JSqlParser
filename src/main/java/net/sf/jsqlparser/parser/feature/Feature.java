@@ -44,6 +44,7 @@ import net.sf.jsqlparser.statement.drop.Drop;
 import net.sf.jsqlparser.statement.execute.Execute;
 import net.sf.jsqlparser.statement.grant.Grant;
 import net.sf.jsqlparser.statement.merge.Merge;
+import net.sf.jsqlparser.statement.optimize.Optimize;
 import net.sf.jsqlparser.statement.refresh.RefreshMaterializedViewStatement;
 import net.sf.jsqlparser.statement.select.Fetch;
 import net.sf.jsqlparser.statement.select.First;
@@ -110,7 +111,7 @@ public enum Feature {
     limitOffset,
     /**
      * "OFFSET offset"
-     * 
+     *
      * @see Offset
      */
     offset,
@@ -127,7 +128,7 @@ public enum Feature {
     fetch,
     /**
      * "FETCH FIRST row_count (ROW | ROWS) ONLY"
-     * 
+     *
      * @see Fetch#isFetchParamFirst()
      */
     fetchFirst,
@@ -217,6 +218,13 @@ public enum Feature {
      * @see OptimizeFor
      */
     optimizeFor,
+
+    /**
+     * "OPTIMZIE TABLE my_table"
+     *
+     * @see Optimize
+     */
+    optimize,
 
     /**
      * "UNIQUE" keyword
@@ -385,7 +393,7 @@ public enum Feature {
      *
      * @see Upsert
      * @see <a href=
-     *      "https://wiki.postgresql.org/wiki/UPSERT">https://wiki.postgresql.org/wiki/UPSERT</a>
+     * "https://wiki.postgresql.org/wiki/UPSERT">https://wiki.postgresql.org/wiki/UPSERT</a>
      */
     upsert,
     /**
@@ -465,7 +473,6 @@ public enum Feature {
     executeUsing,
     /**
      * SQL "REPLACE" statement is allowed
-     *
      */
     @Deprecated
     replace,
@@ -787,7 +794,8 @@ public enum Feature {
     /**
      * allows Backslash '\' as Escape Character
      */
-    allowBackslashEscapeCharacter(false),;
+    allowBackslashEscapeCharacter(false),
+    ;
 
     private final Object value;
     private final boolean configurable;
