@@ -44,6 +44,7 @@ import net.sf.jsqlparser.statement.drop.Drop;
 import net.sf.jsqlparser.statement.execute.Execute;
 import net.sf.jsqlparser.statement.grant.Grant;
 import net.sf.jsqlparser.statement.merge.Merge;
+import net.sf.jsqlparser.statement.optimize.Optimize;
 import net.sf.jsqlparser.statement.refresh.RefreshMaterializedViewStatement;
 import net.sf.jsqlparser.statement.select.Fetch;
 import net.sf.jsqlparser.statement.select.First;
@@ -217,6 +218,13 @@ public enum Feature {
      * @see OptimizeFor
      */
     optimizeFor,
+
+    /**
+     * "OPTIMZIE TABLE my_table"
+     *
+     * @see Optimize
+     */
+    optimize,
 
     /**
      * "UNIQUE" keyword

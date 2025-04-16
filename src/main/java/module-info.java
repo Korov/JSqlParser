@@ -44,6 +44,7 @@ module net.sf.jsqlparser {
     exports net.sf.jsqlparser.statement.select;
     exports net.sf.jsqlparser.statement.show;
     exports net.sf.jsqlparser.statement.truncate;
+    exports net.sf.jsqlparser.statement.optimize;
     exports net.sf.jsqlparser.statement.update;
     exports net.sf.jsqlparser.statement.upsert;
     exports net.sf.jsqlparser.util;

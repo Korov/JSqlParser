@@ -53,6 +53,7 @@ import net.sf.jsqlparser.statement.grant.Grant;
 import net.sf.jsqlparser.statement.insert.Insert;
 import net.sf.jsqlparser.statement.insert.ParenthesedInsert;
 import net.sf.jsqlparser.statement.merge.Merge;
+import net.sf.jsqlparser.statement.optimize.Optimize;
 import net.sf.jsqlparser.statement.refresh.RefreshMaterializedViewStatement;
 import net.sf.jsqlparser.statement.select.Select;
 import net.sf.jsqlparser.statement.select.SelectVisitor;
@@ -143,6 +144,13 @@ public class StatementValidator extends AbstractValidator<Statement>
     public <S> Void visit(Truncate truncate, S context) {
         validateFeature(Feature.truncate);
         validateOptionalFromItem(truncate.getTable());
+        return null;
+    }
+
+    @Override
+    public <S> Void visit(Optimize optimize, S context) {
+        validateFeature(Feature.optimize);
+        validateOptionalFromItem(optimize.getTable());
         return null;
     }
 

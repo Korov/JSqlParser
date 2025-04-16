@@ -59,6 +59,7 @@ import net.sf.jsqlparser.statement.delete.*;
 import net.sf.jsqlparser.statement.drop.*;
 import net.sf.jsqlparser.statement.insert.*;
 import net.sf.jsqlparser.statement.execute.*;
+import net.sf.jsqlparser.statement.optimize.*;
 import net.sf.jsqlparser.statement.piped.*;
 import net.sf.jsqlparser.statement.select.*;
 import net.sf.jsqlparser.statement.refresh.*;
@@ -937,6 +938,8 @@ Statement SingleStatement() :
             stm = Analyze()
             |
             stm = Truncate()
+            |
+            stm = Optimize()
             |
             stm = Execute()
             |
@@ -4423,6 +4426,19 @@ OptimizeFor OptimizeFor():
     {
         value = new LongValue(token.image);
         return new OptimizeFor(value.getValue());
+    }
+}
+
+Optimize Optimize():
+{
+    Optimize optimize = new Optimize();
+    Table table;
+}
+{
+    <K_OPTIMIZE> <K_TABLE> table = Table()
+    {
+        optimize.withTable(table);
+        return optimize;
     }
 }
 

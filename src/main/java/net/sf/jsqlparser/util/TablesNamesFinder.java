@@ -161,6 +161,7 @@ import net.sf.jsqlparser.statement.insert.Insert;
 import net.sf.jsqlparser.statement.insert.ParenthesedInsert;
 import net.sf.jsqlparser.statement.merge.Merge;
 import net.sf.jsqlparser.statement.piped.FromQuery;
+import net.sf.jsqlparser.statement.optimize.Optimize;
 import net.sf.jsqlparser.statement.refresh.RefreshMaterializedViewStatement;
 import net.sf.jsqlparser.statement.select.AllColumns;
 import net.sf.jsqlparser.statement.select.AllTableColumns;
@@ -1138,6 +1139,17 @@ public class TablesNamesFinder<Void>
     @Override
     public void visit(Truncate truncate) {
         StatementVisitor.super.visit(truncate);
+    }
+
+    @Override
+    public <S> Void visit(Optimize optimize, S context) {
+        throwUnsupported(optimize);
+        return null;
+    }
+
+    @Override
+    public void visit(Optimize optimize) {
+        visit(optimize.getTable());
     }
 
     @Override

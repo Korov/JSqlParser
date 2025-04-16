@@ -55,6 +55,7 @@ import net.sf.jsqlparser.statement.grant.Grant;
 import net.sf.jsqlparser.statement.insert.Insert;
 import net.sf.jsqlparser.statement.insert.ParenthesedInsert;
 import net.sf.jsqlparser.statement.merge.Merge;
+import net.sf.jsqlparser.statement.optimize.Optimize;
 import net.sf.jsqlparser.statement.refresh.RefreshMaterializedViewStatement;
 import net.sf.jsqlparser.statement.select.Select;
 import net.sf.jsqlparser.statement.select.SelectVisitor;
@@ -240,6 +241,14 @@ public class StatementDeParser extends AbstractDeParser<Statement>
             builder.append(" CASCADE");
         }
 
+        return builder;
+    }
+
+    @Override
+    public <S> StringBuilder visit(Optimize optimize, S context) {
+        builder.append("OPTIMIZE");
+        builder.append(" TABLE ");
+        builder.append(optimize.getTable());
         return builder;
     }
 

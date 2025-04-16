@@ -31,6 +31,7 @@ import net.sf.jsqlparser.statement.grant.Grant;
 import net.sf.jsqlparser.statement.insert.Insert;
 import net.sf.jsqlparser.statement.insert.ParenthesedInsert;
 import net.sf.jsqlparser.statement.merge.Merge;
+import net.sf.jsqlparser.statement.optimize.Optimize;
 import net.sf.jsqlparser.statement.refresh.RefreshMaterializedViewStatement;
 import net.sf.jsqlparser.statement.select.Select;
 import net.sf.jsqlparser.statement.show.ShowIndexStatement;
@@ -160,6 +161,12 @@ public interface StatementVisitor<T> {
 
     default void visit(SetStatement set) {
         this.visit(set, null);
+    }
+
+    <S> T visit(Optimize optimize, S context);
+
+    default void visit(Optimize optimize) {
+        this.visit(optimize, null);
     }
 
     <S> T visit(ResetStatement reset, S context);
