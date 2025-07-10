@@ -44,6 +44,12 @@ public class Index implements Serializable {
         }
     }
 
+    public List<String> columnsToString() {
+        return columns.stream()
+                .map(ColumnParams::toString)
+                .collect(toList());
+    }
+
     @Deprecated
     public List<ColumnParams> getColumnWithParams() {
         return getColumns();

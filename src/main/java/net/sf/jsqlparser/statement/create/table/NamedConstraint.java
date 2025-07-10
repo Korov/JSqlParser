@@ -20,7 +20,7 @@ public class NamedConstraint extends Index {
     public String toString() {
         String idxSpecText = PlainSelect.getStringList(getIndexSpec(), false, false);
         String head = getName() != null ? "CONSTRAINT " + getName() + " " : "";
-        String tail = getType() + " " + PlainSelect.getStringList(getColumnsNames(), true, true) +
+        String tail = getType() + " " + PlainSelect.getStringList(columnsToString(), true, true) +
                 (!"".equals(idxSpecText) ? " " + idxSpecText : "");
         return head + tail;
     }

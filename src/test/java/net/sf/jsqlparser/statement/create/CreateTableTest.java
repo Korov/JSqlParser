@@ -1073,4 +1073,23 @@ public class CreateTableTest {
                         ", UNIQUE (employee_name));";
         assertSqlCanBeParsedAndDeparsed(sqlStr, true);
     }
+
+    @Test
+    void testPrimaryKey() throws JSQLParserException {
+        String sql = "CREATE TABLE siem_reference_set_data_table_0_bak\n" +
+                "(\n" +
+                "    `id`          BIGINT AUTO_INCREMENT COMMENT '自增id',\n" +
+                "    `C0`          VARCHAR(1024) NOT NULL COMMENT '测试整数_update',\n" +
+                "    `C1`          BIGINT DEFAULT NULL COMMENT '测试字符串_update',\n" +
+                "    `C4`          VARCHAR(41)   NOT NULL COMMENT '测试时间范围_new',\n" +
+                "    `C5`          VARCHAR(47)   NOT NULL COMMENT '测试IP_new',\n" +
+                "    `create_time` datetime      NOT NULL COMMENT '创建时间',\n" +
+                "    `update_time` datetime      NOT NULL COMMENT '更新时间',\n" +
+                "    INDEX idx_row_id (id),\n" +
+                "    PRIMARY KEY (C0(200), C4, C5)\n" +
+                ") ENGINE = InnoDB\n" +
+                "  DEFAULT CHARSET = utf8\n" +
+                "  COLLATE = utf8_general_ci";
+        assertSqlCanBeParsedAndDeparsed(sql, true);
+    }
 }
