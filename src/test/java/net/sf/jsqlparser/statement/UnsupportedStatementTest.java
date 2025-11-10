@@ -163,6 +163,7 @@ public class UnsupportedStatementTest {
         assertEquals(2, statements.size());
     }
 
+    @Disabled("增强版支持这个语法了")
     @Test
     void testSQLServerSetStatementIssue1984() throws JSQLParserException {
         String sqlStr = "SET IDENTITY_INSERT tb_inter_d2v_transfer on";

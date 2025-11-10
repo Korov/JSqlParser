@@ -178,7 +178,10 @@ public class ParserKeywordsUtils {
             {"NEXTVAL", RESTRICTED_COLUMN},
 
             // @todo: Object Names should not start with Hex-Prefix, we shall not find that Token
-            {"0x", RESTRICTED_JSQLPARSER}
+            {"0x", RESTRICTED_JSQLPARSER},
+
+            // 达梦数据库的保留字
+            {"IDENTITY_INSERT", RESTRICTED_JSQLPARSER},
     };
 
     @SuppressWarnings({"PMD.ExcessiveMethodLength"})
